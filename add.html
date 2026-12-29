@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بطاقات تعريف الأجهزة الطبية (6×10 سم) — مجمع طابا الطبي</title>
+<script src="./libs/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#eef3f6;color:#0f172a;line-height:1.45;font-family:"Segoe UI",Tahoma,"Geeza Pro",Arial,sans-serif}
+header,.bar,.panel{border-radius:12px;padding:12px 16px;margin-bottom:14px}
+header,.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+header{background:linear-gradient(135deg,#063447,#0b4f6c);color:#fff}
+header h1{margin:0;font-size:20px}
+.bar,.panel{background:#fff;border:1px solid #cbd5e1}
+button,.btn{background:#1b7f79;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:bold;font-size:14px;font-family:inherit}
+.gray{background:#334155}.red{background:#b91c1c}
+input{font-family:inherit;font-size:14px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px}
+.panel{display:none}.panel.open{display:block}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px}
+.card{width:6cm;height:10cm;margin:0 auto;background:#fff;border:1.5px solid #0b4f6c;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.top{background:#0b4f6c;color:#fff;text-align:center;padding:7px;border-bottom:3px solid #b88b4a;font-size:10px}
+.top b{display:block;font-size:15px}
+.body{flex:1;min-height:0;overflow:hidden;padding:6px 10px}
+.title{background:#f0f7fa;border-right:4px solid #1b7f79;padding:4px 8px;font-weight:bold;font-size:13px;color:#063447;unicode-bidi:plaintext;text-align:right}
+.row{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dashed #e2e8f0;padding:2px 0;font-size:11px}
+.row span{color:#475569;font-weight:bold;flex-shrink:0}
+.row bdi{font-weight:600;unicode-bidi:plaintext;text-align:left;overflow-wrap:anywhere}
+.qr{display:flex;flex-direction:column;align-items:center;padding:4px;border-top:1px solid #e2e8f0;cursor:pointer;font-size:9.5px;color:#475569}
+.qr svg{width:104px;height:104px}
+.foot{display:flex;justify-content:space-between;background:#f1f5f9;padding:3px 10px;font-size:9.5px;font-weight:bold}
+#modal{display:none;position:fixed;inset:0;z-index:99;background:rgba(15,23,42,.7);align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;overflow:auto}
+.ctrl{background:#fff;border-radius:12px;padding:16px;width:260px;display:flex;flex-direction:column;gap:10px}
+.card{border:1.5px solid #0f3d56;background:#fffdf9;position:relative}
+.top{background:radial-gradient(circle at 85% 0,#1d7a86 0,transparent 55%),linear-gradient(150deg,#0a2436,#12506b);border-bottom:0;box-shadow:inset 0 -4px 0 #c8a45d;padding-bottom:11px}
+.top b{color:#f3ddab}
+.title{background:linear-gradient(to left,#e3f1ee,#fbf7ee);border-right:4px solid #c8a45d;color:#0a3346;border-radius:6px;margin-bottom:3px}
+.row{border-bottom:1px solid #eadfc8}
+.row span{color:#1b6b73}
+.row bdi{color:#10202c}
+.qr{border-top:1px solid #eadfc8;background:#faf6ec;color:#5b6b73}
+.foot{background:#0f3d56;color:#f3ddab;border-top:3px solid #c8a45d}
+.card,.card *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:A4 portrait;margin:0}
+@media print{
+html,body{margin:0;padding:0;background:#fff}
+body>*:not(#modal),.ctrl{display:none!important}
+#modal{display:block!important;position:static;background:none;overflow:visible}
+.sheet{width:210mm;height:296mm;display:grid;grid-template-columns:repeat(3,6cm);grid-template-rows:repeat(2,10cm);gap:8mm 6mm;justify-content:center;align-content:center;break-after:page;page-break-after:always}
+.sheet.single{display:flex;align-items:center;justify-content:center}
+.sheet:last-child{break-after:auto;page-break-after:auto}
+.card{margin:0}
+}
+.code{width:5cm;margin:10mm auto;text-align:center;font-weight:bold;font-size:12px;background:#fff;color:#000;break-inside:avoid}
+.code svg{width:5cm;height:5cm;display:block}
+.item{text-align:center}.item button{margin-top:6px}
+.body{flex:0 1 auto;padding:4px 10px}
+.top{padding:4px 6px 7px;line-height:1.35}
+.row{padding:1px 0;line-height:1.4}
+.qr{padding:2px;flex:1 0 auto}
+.qr svg{width:112px;height:112px}
+.foot{margin-top:auto}
+.grid{grid-template-columns:repeat(auto-fill,minmax(6cm,1fr))}
+@media screen and (max-width:600px){
+body{padding:8px}
+input{font-size:16px}
+header button,header .btn,.panel button{padding:11px 14px;margin:3px}
+.bar input,.fields input{width:100%}
+.fields{grid-template-columns:1fr 1fr;gap:6px}
+}
+.top{font-size:8.5px}.top b{font-size:13px}
+.body{padding:4px 7px}.title{font-size:12px;padding:3px 6px}
+.row{font-size:10px}
+@media print{.top{background:#0f3d56!important}.title{background:#e8f2ef!important}}
+</style>
+</head>
+<body>
+<div id="nojs" style="background:#b91c1c;color:#fff;padding:14px;border-radius:10px;margin-bottom:10px;font-weight:bold">الأزرار لن تعمل: افتح الصفحة من رابطها في متصفح Chrome أو Safari، وليس من معاينة الملفات أو واتساب.</div>
+<header>
+  <div><small>الهيئة العامة للرعاية الصحية — فرع جنوب سيناء</small><h1>بطاقات تعريف الأجهزة الطبية — مجمع طابا الطبي</h1></div>
+  <div>
+    <button onclick="togglePanel()">+ إضافة جهاز</button>
+    <label class="btn">استيراد Excel<input type="file" id="file" accept=".xlsx" hidden></label>
+    <button class="gray" onclick="exportExcel()">تصدير Excel</button>
+    <button onclick="print()">طباعة الكل (6 بطاقات بالصفحة)</button>
+    <button class="red" onclick="resetData()">إعادة ضبط</button>
+  </div>
+</header>
+<div class="bar">
+  <input id="search" placeholder="بحث باسم الجهاز أو المسلسل أو القسم..." oninput="render()">
+  <input id="viewUrl" dir="ltr" size="38" placeholder="رابط صفحة العرض https://..." onchange="setViewUrl(this.value)">
+  <b id="count"></b><span id="status"></span>
+</div>
+<section class="panel" id="panel">
+  <div class="fields">
+    <input id="name" placeholder="اسم الجهاز">
+    <input id="model" placeholder="الموديل">
+    <input id="brand" placeholder="الماركة">
+    <input id="serial" placeholder="رقم المسلسل">
+    <input id="installDate" placeholder="تاريخ التركيب (2026-01-15)">
+    <input id="operationDate" placeholder="تاريخ التشغيل (2026-01-20)">
+    <input id="department" placeholder="القسم">
+    <input id="facility" placeholder="اسم المنشأة" value="مستشفى طابا">
+  </div>
+  <button onclick="addDevice()">حفظ البطاقة</button>
+  <button class="gray" onclick="togglePanel()">إلغاء</button>
+</section>
+<main class="grid" id="grid"></main>
+<div id="modal" onclick="if(event.target===this)closeCard()">
+  <div id="slot"></div>
+  <div class="ctrl">
+    <b>معاينة وطباعة البطاقة</b>
+    <small>اختر ورق A4 ومقياس 100%.</small>
+    <button onclick="print()">طباعة البطاقة</button>
+    <button onclick="printCode()">طباعة الرمز فقط</button>
+    <button class="gray" onclick="closeCard()">إغلاق</button>
+  </div>
+</div>
+
+<script>
+/* ===== مولد QR محلي (إصدارات 1-6، مستوى L) ===== */
+function qrSvg(text){
+  const EXP=[],LOG=[];
+  for(let i=0,x=1;i<255;i++){EXP[i]=x;LOG[x]=i;x<<=1;if(x&256)x^=0x11d;}
+  const mul=(a,b)=>a&&b?EXP[(LOG[a]+LOG[b])%255]:0;
+  const rs=(data,n)=>{
+    let g=[1];
+    for(let i=0;i<n;i++){const nx=Array(g.length+1).fill(0);g.forEach((v,j)=>{nx[j]^=v;nx[j+1]^=mul(v,EXP[i]);});g=nx;}
+    g.shift();
+    const e=Array(n).fill(0);
+    data.forEach(d=>{const f=d^e.shift();e.push(0);g.forEach((v,j)=>e[j]^=mul(v,f));});
+    return e;
+  };
+  /* [السعة، بايتات التصحيح، عدد الكتل] للإصدارات 1-15 */
+  const specs=[[19,7,1],[34,10,1],[55,15,1],[80,20,1],[108,26,1],[136,18,2],[156,20,2],[194,24,2],[232,30,2],[274,18,4],[324,20,4],[370,24,4],[428,26,4],[461,30,4],[523,22,6]];
+  const bytes=Array.from(new TextEncoder().encode(text));
+  const ver=specs.findIndex((s,i)=>bytes.length<=s[0]-(i<9?2:3))+1;
+  if(!ver)return '<small>البيانات أطول من سعة الرمز</small>';
+  const [cap,ec,blocks]=specs[ver-1];
+  const n=ver*4+17;
+  const g=Array.from({length:n},()=>Array(n).fill(0));
+  const res=Array.from({length:n},()=>Array(n).fill(false));
+  const set=(r,c,d)=>{if(r>=0&&c>=0&&r<n&&c<n){g[r][c]=d?1:0;res[r][c]=true;}};
+  [[0,0],[0,n-7],[n-7,0]].forEach(([a,b])=>{
+    for(let r=-1;r<8;r++)for(let c=-1;c<8;c++){
+      const d=Math.max(Math.abs(r-3),Math.abs(c-3));
+      set(a+r,b+c,d!==2&&d!==4);
+    }
+  });
+  const al=ver<2?[]:ver<7?[6,n-7]:{7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50],11:[6,30,54],12:[6,32,58],13:[6,34,62],14:[6,26,46,66],15:[6,26,48,70]}[ver];
+  al.forEach(y=>al.forEach(x=>{
+    if((y===6&&(x===6||x===n-7))||(x===6&&y===n-7))return;
+    for(let r=-2;r<3;r++)for(let c=-2;c<3;c++)set(y+r,x+c,Math.max(Math.abs(r),Math.abs(c))!==1);
+  }));
+  if(ver>6){
+    let rem=ver;for(let i=0;i<12;i++)rem=(rem<<1)^((rem>>11)*0x1F25);
+    const vb=ver<<12|rem;
+    for(let i=0;i<18;i++){const d=vb>>i&1,a=n-11+i%3,q=Math.floor(i/3);set(q,a,d);set(a,q,d);}
+  }
+  for(let i=8;i<n-8;i++){set(6,i,i%2===0);set(i,6,i%2===0);}
+  for(let i=0;i<9;i++)if(i!==6){res[8][i]=res[i][8]=true;}
+  for(let i=0;i<8;i++)res[8][n-1-i]=res[n-1-i][8]=true;
+  set(n-8,8,true);
+
+  const bits=[];
+  const push=(v,len)=>{for(let i=len-1;i>=0;i--)bits.push(v>>i&1);};
+  push(4,4);push(bytes.length,ver<10?8:16);bytes.forEach(b=>push(b,8));
+  push(0,Math.min(4,cap*8-bits.length));
+  while(bits.length%8)bits.push(0);
+  for(let i=0;bits.length<cap*8;i++)push(i%2?0x11:0xec,8);
+  const data=Array.from({length:cap},(_,i)=>parseInt(bits.slice(i*8,i*8+8).join(''),2));
+  const len=Math.floor(cap/blocks),long=cap%blocks;
+  let at=0;
+  const parts=Array.from({length:blocks},(_,b)=>data.slice(at,at+=len+(b>=blocks-long?1:0)));
+  const eccs=parts.map(p=>rs(p,ec));
+  const out=[];
+  for(let i=0;i<=len;i++)parts.forEach(p=>{if(i<p.length)out.push(p[i]);});
+  for(let i=0;i<ec;i++)eccs.forEach(e=>out.push(e[i]));
+  const stream=out.flatMap(w=>[7,6,5,4,3,2,1,0].map(i=>w>>i&1));
+
+  let k=0,up=true;
+  for(let col=n-1;col>0;col-=2){
+    if(col===6)col--;
+    for(let i=0;i<n;i++){
+      const r=up?n-1-i:i;
+      for(const c of [col,col-1])if(!res[r][c])g[r][c]=(stream[k++]||0)^((r+c)%2===0?1:0);
+    }
+    up=!up;
+  }
+  const bit=i=>0x77c4>>i&1;
+  [[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[7,8],[8,8],[8,7],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0]]
+    .forEach(([r,c],i)=>g[r][c]=bit(i));
+  for(let i=0;i<8;i++)g[8][n-1-i]=bit(i);
+  for(let i=8;i<15;i++)g[n-15+i][8]=bit(i);
+
+  let path='';
+  g.forEach((row,r)=>row.forEach((v,c)=>{if(v)path+=`M${c} ${r}h1v1h-1z`;}));
+  return `<svg viewBox="-4 -4 ${n+8} ${n+8}" shape-rendering="crispEdges"><rect x="-4" y="-4" width="${n+8}" height="${n+8}" fill="#fff"/><path d="${path}"/></svg>`;
+}
+
+/* ===== البيانات ===== */
+const KEY='medical_devices_taba_v11', SHEET='حصر الاجهزة الطبية', $=id=>document.getElementById(id);
+const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const h3=['م','اسم المنشأة','القسم','اسم الجهاز','الماركة','الموديل','رقم المسلسل','تاريخ التشغيل والتركيب','بلد المنشأ','أهمية الجهاز (استراتيجي / غير استراتيجي)','(ضمان - عقد صيانة)','بداية الضمان أو العقد','نهاية الضمان أو العقد','اسم الشركة المتعاقدة أو الوكيل','تاريخ آخر صيانة دورية','تاريخ الصيانة الدورية القادمة','تاريخ آخر معايرة','تاريخ المعايرة القادمة','تاريخ الصيانة الوقائية الداخلية','خطة الصيانة الوقائية 2026',...Array(11).fill(''),'القائم بالصيانة الدورية','مدرج للمعايرة','خطة المعايرة 2026',...Array(11).fill(''),'نتيجة المعايرة','القائم بالمعايرة'];
+const h4=Array(47).fill('');
+months.forEach((m,i)=>{h4[19+i]=m;h4[33+i]=m;});
+let meta={sheetName:SHEET,
+  titleRow1Ar:'جمهورية مصر العربية\nالهيئة العامة للرعاية الصحية\nفرع جنوب سيناء\nمستشفى طابا',
+  titleRow1En:'Arab Republic of Egypt\nGeneral Authority of Healthcare\nSouth Sinai Branch\nTaba Hospital',
+  titleRow2:'حصر الأجهزة الطبية بخطة الصيانة الدورية والمعايرة',
+  headersR3:h3,headersR4:h4};
+const demo=()=>[{indexNo:1,facility:'مستشفى طابا',department:'قسم الأشعة',name:'جهاز أشعة ثابت',brand:'TOSHIBA',model:'BLR-1000A',serial:'H5B1562024',installDate:'2016',operationDate:'2016',origin:'اليابان'}];
+let devices=demo();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.devices&&s.devices.length){devices=s.devices;Object.assign(meta,s.meta);}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({meta,devices}));}catch(e){alert('تعذر الحفظ في المتصفح، صدّر ملف Excel للاحتفاظ بالبيانات.');}};
+
+/* ===== العربية ===== */
+const fixes=[['مستشفي','مستشفى'],['المنشاءة','المنشأة'],['الاجهزة','الأجهزة'],['الاشعة','الأشعة'],['اهمية','أهمية'],['استراتيجى','استراتيجي'],['اخر','آخر'],['أخر','آخر'],['يونيه','يونيو']]
+  .map(([a,b])=>[new RegExp(`(?<![\\u0621-\\u064A])${a}(?![\\u0621-\\u064A])`,'g'),b]);
+const clean=v=>fixes.reduce((s,[re,b])=>s.replace(re,b),String(v??'').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').replace(/\s+/g,' ').trim());
+const esc=v=>(clean(v)||'-').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const norm=v=>String(v??'').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+
+/* ===== رابط صفحة العرض ===== */
+let viewUrl='';
+try{viewUrl=localStorage.getItem('taba_view_url')||'';}catch(e){}
+function setViewUrl(v){viewUrl=v.trim().split('#')[0];try{localStorage.setItem('taba_view_url',viewUrl);}catch(e){}render();}
+function qrText(d){
+  const f=[d.facility,d.department,d.name,d.brand,d.model,d.serial,d.installDate,d.operationDate,d.origin,d.indexNo].map(clean);
+  if(!viewUrl)return '\uFEFF'+`TABA|${f[5]}|${f[2]}|${f[4]}|${f[1]}`;
+  const b=btoa(String.fromCharCode(...new TextEncoder().encode(f.join('|'))));
+  return viewUrl+'#'+b.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+
+/* ===== العرض ===== */
+function card(d,i){
+  const rows=[['القسم',d.department],['الماركة',d.brand],['الموديل',d.model],['المسلسل',d.serial],['تاريخ التركيب',d.installDate],['تاريخ التشغيل',d.operationDate]];
+  return `<article class="card">
+  <div class="top">الهيئة العامة للرعاية الصحية — جنوب سيناء<b>${esc(d.facility)}</b>بطاقة تعريف جهاز طبي</div>
+  <div class="body"><div class="title">${esc(d.name)}</div>${rows.map(([l,v])=>`<div class="row"><span>${l}</span><bdi>${esc(v)}</bdi></div>`).join('')}</div>
+  <div class="qr" data-i="${i}">${qrSvg(qrText(d))}امسح الرمز أو اضغط للطباعة</div>
+  <div class="foot"><span>م: ${esc(d.indexNo)}</span><span>${esc(d.origin||'مجمع طابا')}</span></div>
+</article>`;
+}
+function render(){
+  const q=norm($('search').value.trim());
+  const list=devices.map((d,i)=>[d,i]).filter(([d])=>!q||[d.name,d.model,d.brand,d.serial,d.department,d.facility].some(v=>norm(v).includes(q)));
+  $('grid').innerHTML=list.map(([d,i])=>`<div class="item">${card(d,i)}<button data-p="${i}">طباعة هذه البطاقة</button></div>`).join('');
+  $('count').textContent=`عدد الأجهزة: ${list.length} / ${devices.length}`;
+}
+$('grid').onclick=e=>{const b=e.target.closest('[data-p]');if(b)return printCard(+b.dataset.p);const t=e.target.closest('[data-i]');if(t){$('slot').innerHTML=card(devices[t.dataset.i],t.dataset.i);$('modal').style.display='flex';}};
+const closeCard=()=>$('modal').style.display='none';
+const togglePanel=()=>$('panel').classList.toggle('open');
+function resetData(){if(confirm('سيتم حذف البيانات الحالية. هل تريد المتابعة؟')){devices=demo();save();render();}}
+function addDevice(){
+  const d={indexNo:devices.length+1,origin:''};
+  ['name','model','brand','serial','installDate','operationDate','department','facility'].forEach(k=>d[k]=$(k).value.trim());
+  if(!d.name||!d.serial)return alert('يرجى إدخال اسم الجهاز ورقم المسلسل.');
+  devices.push(d);save();render();hints();$('name').focus();
+  ['name','model','brand','serial'].forEach(k=>$(k).value='');
+}
+
+/* ===== قارئ xlsx مستقل بترميز UTF-8 (لا يعتمد على المكتبة) ===== */
+async function readXlsx(buf){
+  const dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength),dec=new TextDecoder('utf-8'),files={};
+  let e=buf.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw Error('الملف ليس بصيغة xlsx (احفظه من Excel بصيغة xlsx)');
+  let p=dv.getUint32(e+16,true);
+  for(let i=dv.getUint16(e+10,true);i>0;i--){
+    const nl=dv.getUint16(p+28,true),lo=dv.getUint32(p+42,true);
+    const start=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);
+    files[dec.decode(buf.subarray(p+46,p+46+nl))]={method:dv.getUint16(p+10,true),data:buf.subarray(start,start+dv.getUint32(p+20,true))};
+    p+=46+nl+dv.getUint16(p+30,true)+dv.getUint16(p+32,true);
+  }
+  const text=async n=>{const f=files[n];if(!f)return '';
+    if(!f.method)return dec.decode(f.data);
+    return dec.decode(await new Response(new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());};
+  const un=s=>s.replace(/&(#x?[0-9a-f]+|amp|lt|gt|quot|apos);/gi,(m,k)=>k[0]==='#'?String.fromCodePoint(k[1].toLowerCase()==='x'?parseInt(k.slice(2),16):+k.slice(1)):({amp:'&',lt:'<',gt:'>',quot:'"',apos:"'"})[k]).replace(/_x([0-9A-F]{4})_/g,(m,h)=>String.fromCharCode(parseInt(h,16)));
+  const attr=(s,n)=>un((s.match(new RegExp('(?:^|\\s)'+n+'="([^"]*)"'))||[])[1]||'');
+  const tags=(x,t)=>[...x.matchAll(new RegExp(`<${t}(\\s[^>]*?)?(?:/>|>([\\s\\S]*?)</${t}>)`,'g'))].map(m=>({a:m[1]||'',body:m[2]||''}));
+  const str=x=>tags(x.replace(/<rPh[\s\S]*?<\/rPh>/g,''),'t').map(t=>un(t.body)).join('');
+  const shared=tags(await text('xl/sharedStrings.xml'),'si').map(s=>str(s.body));
+  const styles=await text('xl/styles.xml'),custom={};
+  tags(styles,'numFmt').forEach(f=>custom[attr(f.a,'numFmtId')]=attr(f.a,'formatCode'));
+  const isDate=tags((tags(styles,'cellXfs')[0]||{body:''}).body,'xf').map(x=>{const id=+attr(x.a,'numFmtId');
+    return (id>=14&&id<=17)||id===22||/[yd]/i.test((custom[id]||'').replace(/"[^"]*"|\[[^\]]*\]|\\./g,''));});
+  const rels={};tags(await text('xl/_rels/workbook.xml.rels'),'Relationship').forEach(r=>rels[attr(r.a,'Id')]=attr(r.a,'Target'));
+  const sheets=tags(await text('xl/workbook.xml'),'sheet').map(s=>({name:attr(s.a,'name'),id:attr(s.a,'r:id')}));
+  return {names:sheets.map(s=>s.name),async rows(name){
+    const t=rels[sheets.find(s=>s.name===name).id];
+    const xml=await text(t.startsWith('/')?t.slice(1):'xl/'+t),out=[];
+    tags(xml,'row').forEach(row=>tags(row.body,'c').forEach(c=>{
+      const ref=attr(c.a,'r').match(/([A-Z]+)(\d+)/),type=attr(c.a,'t');
+      const col=[...ref[1]].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0)-1,r=ref[2]-1;
+      let v=(tags(c.body,'v')[0]||{}).body;
+      if(type==='inlineStr')v=str(c.body);
+      else if(v===undefined)return;
+      else if(type==='s')v=shared[+v];
+      else if(type==='str'||type==='e'||type==='d')v=un(v);
+      else if(type!=='b'){v=+v;if(isDate[+attr(c.a,'s')]&&v>20000)v=new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);}
+      (out[r]=out[r]||[])[col]=v;
+    }));
+    return Array.from(out,r=>Array.from(r||[],v=>v??''));
+  }};
+}
+
+function hints(){
+  ['name','model','brand','department'].forEach(k=>{
+    let l=$('dl-'+k);
+    if(!l){l=document.createElement('datalist');l.id='dl-'+k;document.body.append(l);$(k).setAttribute('list',l.id);}
+    l.innerHTML=[...new Set(devices.map(d=>clean(d[k])).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
+  });
+}
+
+/* ===== Excel ===== */
+const cell=v=>v instanceof Date?`${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`:String(v??'').trim();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const wb=await readXlsx(new Uint8Array(await f.arrayBuffer()));
+    const sn=wb.names.find(s=>norm(s).trim()===norm(SHEET))||wb.names[0];
+    const m=await wb.rows(sn);
+    const cols=Math.max(47,...m.slice(0,5).map(r=>r.length));
+    let fac='مستشفى طابا',dep='';
+    const list=[];
+    m.slice(4).forEach((row,r)=>{
+      const raw=Array.from({length:cols},(_,c)=>row[c]??'');
+      const [no,fc,dp,name,brand,model,serial,date,origin]=raw.map(cell);
+      fac=fc||fac;dep=dp||dep;
+      if((!name&&!serial)||/^(الاجمالي|الإجمالي|المجموع|total)$/i.test(name))return;
+      list.push({indexNo:no||list.length+1,facility:fac,department:dep,name,brand,model,serial:serial||`SN-AUTO-${r+1}`,installDate:date,operationDate:date,origin,rawRow:raw});
+    });
+    if(!list.length)throw Error('لم يتم العثور على أجهزة (البيانات تبدأ من الصف الخامس)');
+    const broken=/[\u0621-\u064A][\u0660-\u0669•]|[\u0660-\u0669•][\u0621-\u064A]/;
+    const bad=list.find(d=>[d.facility,d.department,d.name,d.origin].some(v=>broken.test(v)));
+    if(bad)throw Error(`النص العربي تالف داخل ملف Excel نفسه، مثل: "${bad.name}". لم يتم الاستيراد.`);
+    meta={sheetName:sn,
+      titleRow1Ar:cell(m[0]?.[0])||meta.titleRow1Ar,
+      titleRow1En:cell(m[0]?.[11])||meta.titleRow1En,
+      titleRow2:cell(m[1]?.[6])||meta.titleRow2,
+      headersR3:Array.from({length:cols},(_,c)=>m[2]?.[c]??''),
+      headersR4:Array.from({length:cols},(_,c)=>m[3]?.[c]??'')};
+    devices=list;save();render();
+    alert(`تم استيراد ${list.length} جهازًا من الشيت (${sn}).`);
+  }catch(err){alert('خطأ أثناء قراءة الملف: '+err.message);}
+  e.target.value='';
+};
+function exportExcel(){
+  if(!window.XLSX)return alert('مكتبة Excel غير موجودة في مجلد libs.');
+  const cols=Math.max(47,meta.headersR3.length,meta.headersR4.length);
+  const blank=()=>Array(cols).fill('');
+  const r1=blank(),r2=blank();
+  r1[0]=meta.titleRow1Ar;r1[11]=meta.titleRow1En;r2[6]=meta.titleRow2;
+  const rows=devices.map((d,i)=>{
+    const o=blank().map((_,c)=>d.rawRow?.[c]??'');
+    const date=d.installDate!==d.operationDate&&d.operationDate?[d.installDate,d.operationDate].filter(Boolean).join(' / '):d.installDate;
+    [d.indexNo||i+1,d.facility,d.department,d.name,d.brand,d.model,d.serial,date].forEach((v,c)=>o[c]=v||'');
+    if(d.origin)o[8]=d.origin;
+    return o;
+  });
+  const ws=XLSX.utils.aoa_to_sheet([r1,r2,meta.headersR3.map(v=>typeof v==='string'?clean(v):v),meta.headersR4,...rows]);
+  ws['!merges']=[[0,0,1],[0,11,12],[1,6,8],[2,19,30],[2,33,44]].map(([r,a,b])=>({s:{r,c:a},e:{r,c:b}}));
+  const wb=XLSX.utils.book_new();
+  wb.Workbook={Views:[{RTL:true}]};
+  XLSX.utils.book_append_sheet(wb,ws,meta.sheetName);
+  XLSX.writeFile(wb,'حصر_مجمع_طابا_محدث.xlsx');
+}
+let codeOnly=false;
+function printCard(i){
+  $('slot').innerHTML=`<div class="sheet single">${card(devices[i],i)}</div>`;
+  codeOnly=true;print();codeOnly=false;
+}
+function printCode(){
+  const d=devices[$('slot').querySelector('[data-i]').dataset.i];
+  const card=$('slot').innerHTML;
+  $('slot').innerHTML=`<div class="code">${$('slot').querySelector('svg').outerHTML}<div>${esc(d.name)}</div><bdi>${esc(d.serial)}</bdi></div>`;
+  codeOnly=true;print();codeOnly=false;
+  $('slot').innerHTML=card;
+}
+window.onbeforeprint=()=>{
+  if(codeOnly)return;
+  const one=$('modal').style.display==='flex';
+  const cards=[...$(one?'slot':'grid').querySelectorAll('.card')].map(c=>c.outerHTML);
+  let html='';
+  for(let i=0;i<cards.length;i+=6)html+=`<div class="sheet${cards.length===1&&one?' single':''}">${cards.slice(i,i+6).join('')}</div>`;
+  $('slot').innerHTML=html;
+};
+$('viewUrl').value=viewUrl;
+hints();
+$('status').textContent=window.XLSX?'Excel: جاهز':'Excel: المكتبة مفقودة (libs/xlsx.full.min.js)';
+render();
+document.getElementById('nojs').remove();
+</script>
+</body>
+</html>

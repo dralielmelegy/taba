@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>بطاقة جهاز طبي</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#eef3f6;color:#0f172a;line-height:1.45;font-family:"Segoe UI",Tahoma,"Geeza Pro",Arial,sans-serif}
+header,.bar,.panel{border-radius:12px;padding:12px 16px;margin-bottom:14px}
+header,.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+header{background:linear-gradient(135deg,#063447,#0b4f6c);color:#fff}
+header h1{margin:0;font-size:20px}
+.bar,.panel{background:#fff;border:1px solid #cbd5e1}
+button,.btn{background:#1b7f79;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:bold;font-size:14px;font-family:inherit}
+.gray{background:#334155}.red{background:#b91c1c}
+input{font-family:inherit;font-size:14px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px}
+.panel{display:none}.panel.open{display:block}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px}
+.card{width:8cm;height:12cm;margin:0 auto;background:#fff;border:1.5px solid #0b4f6c;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.top{background:#0b4f6c;color:#fff;text-align:center;padding:7px;border-bottom:3px solid #b88b4a;font-size:10px}
+.top b{display:block;font-size:15px}
+.body{flex:1;min-height:0;overflow:hidden;padding:6px 10px}
+.title{background:#f0f7fa;border-right:4px solid #1b7f79;padding:4px 8px;font-weight:bold;font-size:13px;color:#063447;unicode-bidi:plaintext;text-align:right}
+.row{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dashed #e2e8f0;padding:2px 0;font-size:11px}
+.row span{color:#475569;font-weight:bold;flex-shrink:0}
+.row bdi{font-weight:600;unicode-bidi:plaintext;text-align:left;overflow-wrap:anywhere}
+.qr{display:flex;flex-direction:column;align-items:center;padding:4px;border-top:1px solid #e2e8f0;cursor:pointer;font-size:9.5px;color:#475569}
+.qr svg{width:104px;height:104px}
+.foot{display:flex;justify-content:space-between;background:#f1f5f9;padding:3px 10px;font-size:9.5px;font-weight:bold}
+#modal{display:none;position:fixed;inset:0;z-index:99;background:rgba(15,23,42,.7);align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;overflow:auto}
+.ctrl{background:#fff;border-radius:12px;padding:16px;width:260px;display:flex;flex-direction:column;gap:10px}
+.card{border:1.5px solid #0f3d56;background:#fffdf9;position:relative}
+.top{background:radial-gradient(circle at 85% 0,#1d7a86 0,transparent 55%),linear-gradient(150deg,#0a2436,#12506b);border-bottom:0;box-shadow:inset 0 -4px 0 #c8a45d;padding-bottom:11px}
+.top b{color:#f3ddab}
+.title{background:linear-gradient(to left,#e3f1ee,#fbf7ee);border-right:4px solid #c8a45d;color:#0a3346;border-radius:6px;margin-bottom:3px}
+.row{border-bottom:1px solid #eadfc8}
+.row span{color:#1b6b73}
+.row bdi{color:#10202c}
+.qr{border-top:1px solid #eadfc8;background:#faf6ec;color:#5b6b73}
+.foot{background:#0f3d56;color:#f3ddab;border-top:3px solid #c8a45d}
+.card,.card *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:A4 portrait;margin:0}
+@media print{
+html,body{margin:0;padding:0;background:#fff}
+body>*:not(#modal),.ctrl{display:none!important}
+#modal{display:block!important;position:static;background:none;overflow:visible}
+.sheet{width:210mm;height:296mm;display:grid;grid-template-columns:repeat(2,8cm);grid-template-rows:repeat(2,12cm);gap:8mm 10mm;justify-content:center;align-content:center;break-after:page;page-break-after:always}
+.sheet.single{display:flex;align-items:center;justify-content:center}
+.sheet:last-child{break-after:auto;page-break-after:auto}
+.card{margin:0}
+}
+.code{width:5cm;margin:10mm auto;text-align:center;font-weight:bold;font-size:12px;background:#fff;color:#000;break-inside:avoid}
+.code svg{width:5cm;height:5cm;display:block}
+.item{text-align:center}.item button{margin-top:6px}
+</style>
+</head>
+<body>
+<main id="out"></main>
+<script>
+const esc=v=>String(v||'-').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+function show(){
+  try{
+    const raw=atob(location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/'));
+    const f=new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0))).split('|');
+    if(f.length<10)throw 0;
+    const [fac,dep,name,brand,model,serial,inst,oper,origin,no]=f;
+    const rows=[['القسم',dep],['الماركة',brand],['الموديل',model],['المسلسل',serial],['تاريخ التركيب',inst],['تاريخ التشغيل',oper]];
+    out.innerHTML=`<article class="card" style="max-width:100%;height:auto"><div class="top">الهيئة العامة للرعاية الصحية — جنوب سيناء<b>${esc(fac)}</b>بطاقة تعريف جهاز طبي</div>
+    <div class="body" style="padding-bottom:16px"><div class="title">${esc(name)}</div>${rows.map(([l,v])=>`<div class="row"><span>${l}</span><bdi>${esc(v)}</bdi></div>`).join('')}</div>
+    <div class="foot"><span>م: ${esc(no)}</span><span>${esc(origin||'مجمع طابا')}</span></div></article>`;
+  }catch(e){out.textContent='امسح رمز QR الموجود على الجهاز لعرض بطاقته.';}
+}
+onhashchange=show;show();
+</script>
+</body>
+</html>
